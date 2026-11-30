@@ -78,6 +78,68 @@ body[data-platform="mobile"] #dialog{max-height:88vh}
 @keyframes brandFlicker{0%,94%,96%,100%{opacity:1}95%{opacity:.45}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* Salvaged, hand-maintained interface: soot, paper fibers and damaged field metal */
+:root{--ash:#aaa397;--paper:#c1b69f;--rust:#76513b;--soot:#111311;--chalk:#d1c8b4}
+.panel{
+ background:
+  linear-gradient(113deg,#292722ed 0%,#1c1d1aef 48%,#24221dec 100%),
+  repeating-linear-gradient(7deg,#d4c7a208 0 1px,transparent 1px 5px);
+ border:1px solid #756957a8;border-radius:2px 5px 1px 3px;
+ box-shadow:3px 4px 0 #080a09a8,inset 0 1px #d8cbb21c,inset 0 -3px #0005;
+ backdrop-filter:none;position:relative;
+}
+.panel:after{
+ content:"";position:absolute;inset:3px;pointer-events:none;opacity:.25;
+ background:repeating-linear-gradient(0deg,transparent 0 11px,#d1c2a20b 12px,transparent 13px 19px),repeating-linear-gradient(92deg,transparent 0 37px,#d1c2a20a 38px,transparent 39px 61px);
+ clip-path:polygon(0 0,100% 0,100% 91%,96% 93%,100% 100%,0 100%);
+}
+#brand{font-family:Georgia,serif;letter-spacing:.24em;color:#b7a58a;text-shadow:2px 2px #090909}
+#stats,#objective,#log{background:linear-gradient(100deg,#211f1beF,#171816eF);border-color:#74624d}
+#stats strong,#objective strong{color:#d2c4a8}
+#objective{border-left:3px solid #806047;border-right-color:#51483b}
+#log{border-left:3px solid #8a6748;color:#c2b9a7}
+#dialog{
+ border:1px solid #8b765b;border-radius:2px 7px 1px 4px;
+ background:
+  linear-gradient(118deg,#302c25f5 0%,#1b1c19f7 45%,#26231ef5 100%),
+  repeating-linear-gradient(0deg,#e0d1b108 0 1px,transparent 1px 4px);
+ box-shadow:7px 8px 0 #050606b8,2px 2px 0 #9b795033,inset 0 0 0 4px #090b0988;
+}
+#dialog:before{
+ opacity:.42;
+ background:
+  repeating-linear-gradient(13deg,transparent 0 17px,#d8c7a20b 18px,transparent 19px 29px),
+  repeating-linear-gradient(91deg,transparent 0 43px,#d8c7a208 44px,transparent 45px 70px),
+  linear-gradient(155deg,transparent 0 67%,#8b57301a 68%,transparent 70%);
+}
+#dialog:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.42;
+ background:
+  linear-gradient(14deg,transparent 0 18%,#c7b18a12 18.2%,transparent 18.6%),
+  linear-gradient(171deg,transparent 0 72%,#05050555 72.3%,transparent 73%),
+  repeating-linear-gradient(4deg,transparent 0 31px,#e0d2b00a 32px,transparent 33px 57px);
+}
+#dialog h1{font-family:Georgia,"Noto Serif JP",serif;letter-spacing:.1em;color:#d2c3a5;text-shadow:2px 2px #080808,0 0 8px #b58c5a22}
+#dialog h2{color:#c7b99e;border-bottom:1px solid #80694f77}
+#dialog .small{color:#a8977b}
+#dialog button{
+ background:linear-gradient(180deg,#494237,#282923 55%,#1c201d);
+ border:1px solid #8c7859;border-radius:1px 4px 1px 2px;
+ box-shadow:2px 3px 0 #080908,inset 0 1px #e1d0a01c;
+}
+#dialog button:before{display:none}
+#dialog button:hover{transform:translate(1px,1px);background:#514735;border-color:#c0a47a;box-shadow:1px 2px 0 #080908}
+#dialog button:active{transform:translate(2px,3px);box-shadow:none}
+#dialog button:focus-visible{outline:1px dashed #d1b783;outline-offset:3px}
+#specialGauge{background:linear-gradient(90deg,#27231deF,#171916ef);border:1px solid #876647;border-radius:2px;backdrop-filter:none;box-shadow:3px 4px #080908aa}
+#specialGauge.ready{animation:none;box-shadow:3px 4px #080908aa,inset 0 0 12px #c18a4a22}
+#specialGaugeFill{background:repeating-linear-gradient(90deg,#a67a4b 0 12px,#c29a66 13px 16px)}
+#prompt{background:#29251fef;border-color:#8b7658;color:#e0d1b6;box-shadow:2px 3px #080908aa}
+.key{border-radius:1px;background:#24231f;border-color:#86775e;color:#d8c9ac}
+#mobileControls button{background:linear-gradient(#34352f,#1b201d);border:1px solid #8c785c;border-radius:2px;box-shadow:2px 3px #080908aa;color:#d6c8ad}
+#mobileControls button:active{transform:translate(1px,2px);box-shadow:none}
+@media(prefers-reduced-motion:reduce){.panel:after,#dialog:after{display:none}}
 </style>
 </head>
 <body>
