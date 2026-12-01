@@ -4,7 +4,7 @@
 
 ## 企画・設計資料
 - [統合ゲームデザイン](docs/GAME_DESIGN.md)
-- [ストーリーバイブル](docs/STORY_BIBLE.md)
+- [ストーリーバイブル（正史・時系列・全5章構成・分岐）](docs/STORY_BIBLE.md)
 - [戦闘・アクション仕様](docs/COMBAT_DESIGN.md)
 - [加入可能仲間30人のデータ](data/companions.json)
 - [武器100種類のデータ](data/weapons.json)
