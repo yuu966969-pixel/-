@@ -195,7 +195,21 @@ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(
 scene.add(new THREE.HemisphereLight(0x82939a,0x171a1c,.72));
 const sun=new THREE.DirectionalLight(0xc4a98b,.95);sun.position.set(-28,42,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
 const mat=(c,r=.9,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+/* Procedural surface maps: hand-worn concrete, soot-blackened panels and oxidized steel. */
+function makeSurfaceTexture(kind){
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ const palettes={concrete:['#55564f','#77766b','#343832'],soot:['#202522','#343630','#111613'],rust:['#554034','#865b3d','#a17a50']};
+ const p=palettes[kind]||palettes.concrete;g.fillStyle=p[0];g.fillRect(0,0,256,256);
+ for(let i=0;i<2600;i++){const x=Math.random()*256,y=Math.random()*256,a=.025+Math.random()*.16;g.fillStyle=Math.random()>.5?'rgba(220,210,185,'+a+')':'rgba(0,0,0,'+a+')';const z=.5+Math.random()*2.8;g.fillRect(x,y,z,z)}
+ for(let i=0;i<34;i++){const x=Math.random()*256,y=Math.random()*256;g.strokeStyle=p[1];g.globalAlpha=.12+Math.random()*.25;g.lineWidth=.5+Math.random()*1.6;g.beginPath();g.moveTo(x,y);g.lineTo(x+(Math.random()-.5)*42,y+8+Math.random()*48);g.lineTo(x+(Math.random()-.5)*65,y+20+Math.random()*70);g.stroke()}
+ if(kind==='rust'){for(let i=0;i<65;i++){const x=Math.random()*256,y=Math.random()*256;g.fillStyle=i%2?p[1]:p[2];g.globalAlpha=.18+Math.random()*.4;g.beginPath();g.ellipse(x,y,2+Math.random()*9,1+Math.random()*5,Math.random(),0,Math.PI*2);g.fill()}}
+ if(kind==='concrete'){for(let i=0;i<10;i++){const x=Math.random()*256,y=Math.random()*256;g.strokeStyle='#252923';g.globalAlpha=.38;g.lineWidth=1+Math.random()*1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.random()*24-12,y+Math.random()*30);g.lineTo(x+Math.random()*42-21,y+Math.random()*55);g.stroke()}}
+ g.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;return t;
+}
+const concreteMap=makeSurfaceTexture('concrete'),sootMap=makeSurfaceTexture('soot'),rustMap=makeSurfaceTexture('rust');
+concreteMap.repeat.set(3,3);sootMap.repeat.set(2,2);rustMap.repeat.set(2,2);
 const groundMat=mat(0x4a4e49),stone=mat(0x555b59),dark=mat(0x202a2d),rust=mat(0x725b49),glow= new THREE.MeshStandardMaterial({color:0x79d9c3,emissive:0x1a7867,emissiveIntensity:1.5});
+groundMat.map=concreteMap;groundMat.needsUpdate=true;stone.map=concreteMap;stone.needsUpdate=true;dark.map=sootMap;dark.needsUpdate=true;rust.map=rustMap;rust.needsUpdate=true;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(220,220),groundMat);floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
 const ashPositions=new Float32Array(720*3);for(let i=0;i<720;i++){ashPositions[i*3]=(Math.random()-.5)*190;ashPositions[i*3+1]=Math.random()*18;ashPositions[i*3+2]=(Math.random()-.5)*190}const ashGeometry=new THREE.BufferGeometry();ashGeometry.setAttribute('position',new THREE.BufferAttribute(ashPositions,3));const ashField=new THREE.Points(ashGeometry,new THREE.PointsMaterial({color:0x9aa5a4,size:.055,transparent:true,opacity:.32,depthWrite:false}));scene.add(ashField);
 function box(x,y,z,sx,sy,sz,material=stone,rot=0){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.rotation.y=rot;o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
@@ -633,17 +647,17 @@ function checkBossUnlock(){
 }
 function openQuestLog(){
  const tasks=[
-  ['制御端末の記録',terminalRead?'完了':'未完了'],
-  ['穢れの観察',scan?'完了':'未完了'],
-  ['穢れの捕獲',getCapturedCount()+' / 3'],
-  ['生存者との遭遇',storyFlags.survivor?'完了':'未完了'],
-  ['旧観測拠点の確保',baseUnlocked?'完了':'未完了'],
-  ['研究室の修復',researchRooms.filter(r=>facilityRooms&&facilityRooms[r.id]).length+' / 6'],
-  ['記憶構造の解析',analysisUnlocked?'完了':'未完了'],
-  ['外縁部の大型穢れ',bossDefeated?'討伐済み':finalBossUnlocked?'出現':'未発見']
+  ['01　施設07の覚醒・制御端末',terminalRead?'記録回収済み':'未調査'],
+  ['02　最初の穢れを観察',scan?'観察済み':'未観察'],
+  ['03　穢れの捕獲・研究資料',getCapturedCount()+' / 3'],
+  ['04　施設外の生存者との遭遇',storyFlags.survivor?'遭遇済み':'未遭遇'],
+  ['05　旧観測拠点の確保',baseUnlocked?'確保済み':'未確保'],
+  ['06　研究区画の再稼働',researchRooms.filter(r=>facilityRooms&&facilityRooms[r.id]).length+' / 6'],
+  ['07　穢れの記憶構造を解析',analysisUnlocked?'解析済み':'未解析'],
+  ['08　外縁部・時喰らい',bossDefeated?'活動停止・捕獲済み':finalBossUnlocked?'反応確認済み':'未発見']
  ];
- const rows=tasks.map(([n,v])=>'<p>'+n+'：'+v+'</p>').join('');
- systemMenu('任務記録 / CHAPTER 01',rows+'<p class="small">進行状況は自動更新されます。任務は複数の探索順序に対応します。</p>');
+ const rows=tasks.map(([n,v])=>'<p><strong>'+n+'</strong><br>'+v+'</p>').join('');
+ systemMenu('第一章「灰の地平」 / 任務記録','<p>施設07で目覚めた主人公は、N.O.V.A.と共に外界を調査する。最初の目的は生存圏を確保し、時間異常の原因を探ること。</p>'+rows+'<p class="small">この章で確定するのは、主人公の覚醒と時間構造の崩壊まで。数億年後の生存者の由来、N.O.V.A.の封印記録、時間基準点の真の目的は後続章で明かされる。</p>');
 }
 function openFinale(){
  if(!bossDefeated){say('N.O.V.A.：大型穢れの活動停止を確認してから記録を復元してください。');return}
@@ -657,7 +671,20 @@ function openFinale(){
  });
 }
 
-function openStory(){systemMenu('クロノス計画・記録','<p>第一記録：APURF789は人類発祥の惑星であり、人類文明の故郷だった。</p><p>第二記録：クロノス計画は時間をエネルギーとして利用する研究から始まり、医療・災害対策にも応用された。</p><p>第三記録：計画は兵器転用され、核戦争と時間兵器の同時使用で惑星の時間構造が崩壊。</p><p>第四記録：主人公は戦争当時12歳。保護施設で本人にとって8年を過ごし、20歳で目覚めた。外界では数億年が経過した。</p><p>復元済み記録：'+Object.values(storyFlags).filter(Boolean).length+' / 7</p><button class="menuitem" id="restoreChronos">破損ログを追加解析</button>',()=>{document.getElementById('restoreChronos').onclick=()=>{if(energy<6){say('N.O.V.A.：解析エネルギーが不足しています。');return}energy-=6;storyFlags.chronos=true;novaGrowth++;updateHUD();say('N.O.V.A.：クロノス計画の追加ログを復元。時間逆行実験が都市全域に影響した記録を確認しました。');save();openStory()}})}
+function openStory(){
+ const known=[
+ '<p><strong>記録 01 / APURF789</strong><br>この惑星は人類の故郷。人類が別の星から移住してきた植民地ではない。</p>',
+ '<p><strong>記録 02 / CHRONOS計画</strong><br>時間をエネルギーとして利用し、発電・医療・災害予測へ応用する研究として始まった。</p>',
+ '<p><strong>記録 03 / 軍事転用</strong><br>局所時間停止・加速・逆行・記憶エネルギー利用が兵器へ転用された。核兵器と時間兵器が同時使用され、文明と惑星の時間構造が崩壊した。</p>',
+ '<p><strong>記録 04 / 主人公</strong><br>戦争当時12歳。CHRONOS FACILITY 07の保護区画で本人の体感8年を過ごし、20歳で覚醒。外界では数億年が経過している。</p>'
+ ].join('');
+ const extra=storyFlags.chronos?'<p><strong>復元記録 05 / 時間基準点</strong><br>時間逆行実験は都市の一部だけでなく、惑星規模の時間構造へ連鎖的な影響を与えた。施設07は異常時間環境の内部にあり、主人公の時間だけが外界から大きく切り離されていた。</p>':'<p><strong>未復元記録 05 / 時間基準点</strong><br>破損した音声と設計図が残っている。施設の深層ログを解析すれば、戦争末期の実験を復元できる可能性がある。</p>';
+ const status='<h3>現在の物語段階</h3><p>第一章「灰の地平」：'+(bossDefeated?'最終局面・記録選択':finalBossUnlocked?'時喰らいとの決戦準備':baseUnlocked?'旧観測拠点の再建':storyFlags.survivor?'生存者との接触':'施設からの脱出と最初の探索')+'</p>';
+ const uncertainty='<p class="small">N.O.V.A.の注記：確認済みの事実と復元途中の仮説を分けて記録しています。生存者が数億年後まで存在できた理由、時間基準点の本来の用途、私とあなたの接続理由は未解明です。</p>';
+ systemMenu('記録アーカイブ / APURF789',known+extra+status+uncertainty+'<button class="menuitem" id="restoreChronos">'+(storyFlags.chronos?'復元ログを再確認':'破損した深層ログを解析（エネルギー6）')+'</button>',()=>{
+  const b=document.getElementById('restoreChronos');b.onclick=()=>{if(storyFlags.chronos){say('N.O.V.A.：復元済みログです。追加の確定情報はありません。');return}if(energy<6){say('N.O.V.A.：解析エネルギーが不足しています。');return}energy-=6;storyFlags.chronos=true;novaGrowth++;updateHUD();say('N.O.V.A.：深層ログを復元。時間逆行実験が都市域から惑星規模へ連鎖した記録を確認しました。ただし、基準点の目的は未解明です。');save();openStory()}
+ })
+}
 function openMenu(){menu=true;researchMenu=false;overlay.classList.remove('hidden');document.getElementById('dialog').innerHTML='<div class="small">SYSTEM MENU / STATUS</div><h2>システムメニュー</h2><p>耐久 '+health+'/100　空腹 '+Math.round(hunger)+'/100　エネルギー '+energy+'　侵食 '+corruption+'%　Lv.'+playerLevel+'</p><button class="menuitem" id="mFood">⑪ 食料・調理・食べる</button><p>資材 '+scrap+'　クレジット '+credits+'　基地 '+(baseUnlocked?'確保済み':'未確保')+'　仲間 '+companions.length+'人</p><button class="menuitem" id="mStory">① クロノス計画・ストーリー記録</button><button class="menuitem" id="mQuest">② 任務記録・章の進行</button><button class="menuitem" id="mFinale">③ 最終記録 / 結末</button><button class="menuitem" id="mNova">② N.O.V.A.と会話</button><button class="menuitem" id="mMemory">③ 記憶アーカイブ・変換</button><button class="menuitem" id="mResearch">④ 穢れ研究施設</button><button class="menuitem" id="mParty">⑤ 仲間・編成・育成</button><button class="menuitem" id="mBase">⑥ 基地運営</button><button class="menuitem" id="mGacha">⑦ 召集・装備</button><button class="menuitem" id="mMap">⑧ APURF789探索マップ</button><button class="menuitem" id="mBestiary">⑨ 穢れ図鑑</button><button class="menuitem" id="mArmory">⑩ 武器工房・防具研究</button><section><h3>設定 / データ管理</h3><p id="saveStatus" class="small">'+(lastSaveLabel||'セーブデータ未作成')+'</p><button id="saveButton" class="menuitem">クイック手動セーブ</button><p class="small">保存スロット</p><button id="saveSlot1" class="menuitem">スロット1へ保存</button><button id="loadSlot1" class="menuitem">スロット1を読み込む</button><button id="saveSlot2" class="menuitem">スロット2へ保存</button><button id="loadSlot2" class="menuitem">スロット2を読み込む</button><button id="saveSlot3" class="menuitem">スロット3へ保存</button><button id="loadSlot3" class="menuitem">スロット3を読み込む</button><button id="audioButton" class="menuitem">環境音 ON/OFF 切替</button></section><button id="resume" class="menuitem">Enter — ゲームに戻る</button><p class="small">↑ ↓：選択　Enter：決定　Tab / Esc：戻る</p>';const bind=(id,fn)=>document.getElementById(id).onclick=fn;bind('mFood',openFoodMenu);bind('mStory',openStory);bind('mQuest',openQuestLog);bind('mFinale',()=>bossDefeated?openFinale():say('N.O.V.A.：大型穢れの活動停止後に最終記録を復元できます。'));bind('mNova',openNova);bind('mMemory',openMemory);bind('mResearch',openResearchFacility);bind('mParty',openCompanions);bind('mBase',openBase);bind('mGacha',openGacha);bind('mMap',openWorldMap);bind('mBestiary',openBestiary);bind('mArmory',openArmory);bind('resume',closeMenu);bind('saveButton',()=>save(true));for(let slot=1;slot<=3;slot++){bind('saveSlot'+slot,()=>saveSlot(slot));bind('loadSlot'+slot,()=>loadSlot(slot))}bind('audioButton',()=>{audioEnabled=!audioEnabled;if(ambientMaster)ambientMaster.gain.value=audioEnabled ? .016 : 0;if(audioEnabled)ensureAudio();say('環境音を'+(audioEnabled?'ON':'OFF')+'にしました。');save(false);openMenu()});animateDialog();document.getElementById('mStory').focus()}
 
 function cookFood(recipeId){const recipe=foodRecipes.find(r=>r.id===recipeId);if(!recipe)return;if(Object.entries(recipe.needs).some(([id,n])=>foodInventory[id]<n)){say('N.O.V.A.：調理材料が足りません。');return}for(const [id,n] of Object.entries(recipe.needs))foodInventory[id]-=n;foodInventory[recipe.makes]=(foodInventory[recipe.makes]||0)+1;say(recipe.name+'を調理しました。');updateHUD();save();openFoodMenu()}
